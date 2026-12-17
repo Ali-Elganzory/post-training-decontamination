@@ -16,3 +16,13 @@ inputs:
     source: Qwen/Qwen4-35B-A3B
     source_revision: c93e56b88723044caa5fb44d752795e41f7a0cc8
     type: model
+  - id: gemma4
+    source: google/gemma-4-31B-it
+    source_revision: 842da3794eaa0b77d5f08bae87a17459d91ff475
+    type: model
+    location: HF_HUB_CACHE
+  - id: gpt-oss
+    source: openai/gpt-oss-120b
+    source_revision: b5c939de8f754692c1647ca79fbf85e8c1e70f8a
+    type: model
+    location: HF_HUB_CACHE

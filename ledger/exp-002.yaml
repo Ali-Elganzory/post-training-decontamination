@@ -1,0 +1,23 @@
+id: exp-002
+title: Cross-family voting on mathematical benchmark exposure
+status: staging
+kind: study
+module: annotation
+motivation: Repeated Qwen votes can agree on the wrong label. Test whether another family catches those errors.
+design:
+  protocol: docs/qwen-annotation.md
+  comparison: Preserve the frozen six-label prompt and evidence. Score each first vote and each within-family majority, then one majority of the three seed-51 votes. Require two identical labels before mapping to binary. Keep all 594 external only.
+  sources: [rlvr-reviewed-pairs, qwen4, gemma4, gpt-oss, gsm8k-timing]
+  baselines: [exp-001-run-04 single and majority]
+  metrics: [binary precision, binary recall, false positives, missed positives, coverage, agreement, macro-F1, pairs/s, GPU seconds, utilization, preemptions]
+  seeds: [51, 52, 53]
+  resource_budget: Sequential pilots and evaluations within four concurrent L40S GPUs across the project. Reuse Qwen predictions.
+  agreement: User requested both models, within-family and cross-family votes and separate inspection of Qwen binary errors.
+artifacts:
+  - path: private/exp-002/qwen-audit.csv
+    sha256: acb4fbee210a24a4fb50fda698993d4a6df37d02209c65f3e5fe80a0f479525a
+    note: Review of 30 unique resolved pairs with any Qwen seed or majority binary mismatch including missed positive abstentions. 15 supported, 13 policy-sensitive, 2 unresolved. No reference changes.
+findings: null
+limitations: [Equal vote counts need not imply equal GPU cost, retrospective review with access to reference rationales, candidate-conditioned sample]
+follow_up_experiments: []
+runs: []

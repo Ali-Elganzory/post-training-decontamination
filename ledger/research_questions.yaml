@@ -16,7 +16,7 @@ research_questions:
     question: Does a cross-family annotator panel reduce shared classification errors at comparable review coverage and inference cost?
     motivation: In exp-001-run-04 even unanimous judgments included 53 first-pass errors among 434 resolved complete triplets.
     source: docs/annotation-guidelines.md
-    experiments: []
+    experiments: [exp-002]
     revisions: []
 hypotheses:
   - id: h-001
@@ -25,3 +25,8 @@ hypotheses:
     status: supported_in_sample
     evidence_notes:
       - "exp-001-run-04 first-pass errors among resolved complete triplets were 64/113 with disagreement versus 53/434 with unanimity. Excludes 18 incomplete resolved triplets."
+  - id: h-002
+    statement: At three judgments per pair, the cross-family majority reduces binary exposure errors relative to three Qwen samples.
+    research_questions: [rq-003]
+    status: proposed
+    evidence_notes: []
