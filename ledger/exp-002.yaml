@@ -1,6 +1,6 @@
 id: exp-002
 title: Cross-family voting on mathematical benchmark exposure
-status: staging
+status: in_progress
 kind: study
 module: annotation
 motivation: Repeated Qwen votes can agree on the wrong label. Test whether another family catches those errors.
@@ -23,4 +23,26 @@ artifacts:
 findings: null
 limitations: [Equal vote counts need not imply equal GPU cost, retrospective review with access to reference rationales, candidate-conditioned sample]
 follow_up_experiments: []
-runs: []
+runs:
+  - id: exp-002-run-01
+    status: prepared
+    seed: 51
+    code_commit: f6954535308cb116416cd901bcc20216efd180ef
+    code_snapshot: snapshots/f6954535308cb116416cd901bcc20216efd180ef
+    command: bash annotation/run.sh SNAPSHOT OUT baseline gemma
+    slurm_job_id: null
+    monitor_id: null
+    resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 128G, walltime: "01:00:00"}
+    gpu_allocation: null
+    measured_usage: null
+    metrics_artifact: null
+    inputs: [gsm8k-timing, gemma4]
+    attention_implementation: auto
+    torch_compile: null
+    fallback_reason: null
+    inference:
+      thinking_mode: enabled
+      settings: {tp: 4, dtype: bfloat16, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 64, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
+      sources: {sampling: pinned Gemma model card, workload: docs/qwen-annotation.md}
+    vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: null, samples: null}
+    notes: GSM8K timing only. Verify attention backend for 512-dimensional global heads and compilation from startup log.
