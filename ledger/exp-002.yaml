@@ -73,25 +73,52 @@ runs:
     notes: GSM8K timing only. Native MXFP4 weights with BF16 compute. MarlinExperts on 36 layers. Only four GPU samples. Shorter outputs than Gemma contribute to higher request throughput.
     timing: {requests: 128, valid: 128, seconds: 7.831, output_tokens_s: 1274.30, valid_s: 16.345, median_latency_s: 1.719}
   - id: exp-002-run-03
-    status: prepared
+    status: completed
     seed: 51
     code_commit: f6954535308cb116416cd901bcc20216efd180ef
     code_snapshot: snapshots/f6954535308cb116416cd901bcc20216efd180ef
     command: bash annotation/run.sh SNAPSHOT OUT evaluation gemma
+    slurm_job_id: "private:exp-002-run-03"
+    monitor_id: "private:exp-002-run-03"
+    resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 128G, walltime: "01:00:00"}
+    gpu_allocation: {model: L40S, count: 4, elapsed_seconds: 1475}
+    measured_usage: {batch_max_rss_KiB: 15453224, gpu_util_mean_pct: 99.76, gpu_memory_peak_MiB: 43227, power_mean_W: 241.05}
+    metrics_artifact: runs/exp-002/exp-002-run-03/results/metrics.json
+    metrics_sha256: 6e936c6abe170541a7b8e88c120591a402b4a53f3019ec8bd9bcd64536477c7a
+    inputs: [gsm8k-timing, gemma4, rlvr-reviewed-pairs]
+    attention_implementation: TRITON_ATTN
+    torch_compile: true
+    fallback_reason: Mixed 256 and 512 head dimensions as in run-01.
+    inference:
+      thinking_mode: enabled
+      settings: {tp: 4, dtype: bfloat16, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 64, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
+      sources: {sampling: pinned Gemma model card, workload: docs/qwen-annotation.md}
+    vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: 0, samples: 643, mean_running: 28.94, peak_waiting: 5, peak_kv_pct: 19.59}
+    request_seeds: [51, 52, 53]
+    notes: Frozen evaluation of 594 external pairs. GSM8K warmup only. Keep concurrency at 32 given high pilot utilization and zero preemptions.
+    timing: {requests: 1782, valid: 1760, truncated_at_2048: 22, seconds: 1352.106, output_tokens_s: 653.67, valid_s: 1.302, median_latency_s: 17.01}
+    single: {tp: 126, fp: 21, precision: 0.85714, recall: 0.96923, abstentions: 10, macro_f1: 0.67288}
+    majority: {tp: 127, fp: 22, precision: 0.85235, recall: 0.97692, abstentions: 5, macro_f1: 0.68335}
+  - id: exp-002-run-04
+    status: prepared
+    seed: 51
+    code_commit: f6954535308cb116416cd901bcc20216efd180ef
+    code_snapshot: snapshots/f6954535308cb116416cd901bcc20216efd180ef
+    command: bash annotation/run.sh SNAPSHOT OUT evaluation gptoss
     slurm_job_id: null
     monitor_id: null
     resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 128G, walltime: "01:00:00"}
     gpu_allocation: null
     measured_usage: null
     metrics_artifact: null
-    inputs: [gsm8k-timing, gemma4, rlvr-reviewed-pairs]
+    inputs: [gsm8k-timing, gpt-oss, rlvr-reviewed-pairs]
     attention_implementation: auto
     torch_compile: null
     fallback_reason: null
     inference:
-      thinking_mode: enabled
-      settings: {tp: 4, dtype: bfloat16, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 64, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
-      sources: {sampling: pinned Gemma model card, workload: docs/qwen-annotation.md}
+      thinking_mode: low
+      settings: {tp: 4, dtype: bfloat16, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 1.0, top_k: -1, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
+      sources: {sampling: unit temperature and unrestricted sampling, reasoning: low effort for bounded outputs, workload: docs/qwen-annotation.md}
     vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: null, samples: null}
     request_seeds: [51, 52, 53]
     notes: Frozen evaluation of 594 external pairs. GSM8K warmup only. Keep concurrency at 32 given high pilot utilization and zero preemptions.
