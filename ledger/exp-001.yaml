@@ -1,6 +1,6 @@
 id: exp-001
 title: Repeated Qwen4 judgments of mathematics benchmark exposure
-status: planned
+status: in_progress
 kind: study
 module: annotation
 motivation: Measure whether repeated judgments reduce errors on easily confused math pairs and whether MTP improves annotation throughput.
@@ -17,7 +17,29 @@ artifacts: []
 findings: null
 limitations: [Candidate-conditioned sample, correlated same-model errors, no end-to-end recall]
 follow_up_experiments: []
-runs: []
+runs:
+  - id: exp-001-run-01
+    status: prepared
+    seed: 51
+    code_commit: fce87379636fc6e2c9a36d3609e25b33eea6f9f3
+    code_snapshot: snapshots/fce87379636fc6e2c9a36d3609e25b33eea6f9f3
+    command: bash annotation/run.sh SNAPSHOT OUT baseline
+    slurm_job_id: null
+    monitor_id: null
+    resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 192G, walltime: "01:00:00"}
+    gpu_allocation: null
+    measured_usage: null
+    metrics_artifact: null
+    inputs: [gsm8k-timing, qwen4]
+    attention_implementation: null
+    torch_compile: null
+    fallback_reason: null
+    inference:
+      thinking_mode: low
+      settings: {tp: 4, dtype: bfloat16, mtp: false, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
+      sources: {sampling: Qwen4 model card, workload: docs/qwen-annotation.md}
+    vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: null, samples: null}
+    notes: Baseline timing with 32 warmup pairs and 128 measured pairs. Scheduler and monitor identifiers kept in private manifest.
 staging:
   - id: stage-01
     status: failed
@@ -28,5 +50,6 @@ staging:
     status: resolved
     reason: Stable 0.35.0 lacked the Qwen4MoeForConditionalGeneration registry entry. Official nightly b5ee5b17587c23ca417d5bb291e5f3f3dc877ea7 registers it. Hardware execution unverified.
   - id: stage-02
-    status: prepared
+    status: completed
+    checks: 33 shard headers and lengths, 1466 indexed tensors, 160 timing pairs loaded, four fixture tests passed.
     reason: Authorized retry with login proxy initialization. Package index preflight succeeded. Workspace quota service unavailable.
