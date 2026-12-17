@@ -41,11 +41,35 @@ runs:
     vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: null, samples: null}
     notes: Slurm FAILED 1:0. All four ranks loaded. FlashInfer sampling JIT failed before readiness because the default CUDA host compiler could not execute cc1plus. No timing requests or telemetry. Private manifest contains accounting and checksums.
   - id: exp-001-run-02
-    status: prepared
+    status: completed
     seed: 51
     code_commit: 0d0e50788b8d55329ce006cf27a878871b64cf96
     code_snapshot: snapshots/0d0e50788b8d55329ce006cf27a878871b64cf96
     command: bash annotation/run.sh SNAPSHOT OUT baseline
+    slurm_job_id: "private:exp-001-run-02"
+    monitor_id: "private:exp-001-run-02"
+    resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 192G, walltime: "01:00:00"}
+    gpu_allocation: {model: L40S, count: 4, elapsed_seconds: 230}
+    measured_usage: {batch_max_rss_KiB: 57082576, gpu_util_mean_pct: 83.42, gpu_memory_peak_MiB: 43989, power_mean_W: 182.46}
+    metrics_artifact: runs/exp-001/exp-001-run-02/results/metrics.json
+    metrics_sha256: 04940b72e329b9b3ef35d2b1fd18e3e74d14de28fdd65cf64ccbc04d0b262252
+    inputs: [gsm8k-timing, qwen4]
+    attention_implementation: QWEN4_EXP_QSA_TRITON and GDN_ATTN
+    torch_compile: false
+    fallback_reason: Model-specific sparse attention and gated delta kernels. Engine default CompilationMode.NONE, CUDA graphs enabled.
+    inference:
+      thinking_mode: low
+      settings: {tp: 4, dtype: bfloat16, mtp: false, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
+      sources: {sampling: Qwen4 model card, workload: docs/qwen-annotation.md}
+    vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: 0, samples: 9, mean_running: 26, peak_waiting: 1, peak_kv_pct: 4.94}
+    timing: {valid: 128, requests: 128, seconds: 18.2951, output_tokens: 17489, output_tokens_s: 955.94, pairs_s: 6.9964, median_s: 3.799, p95_s: 7.578}
+    notes: All measured IDs verified. FlashInfer sampling succeeded. Short single-pass timing excludes initialization and warmup. No quality assessment.
+  - id: exp-001-run-03
+    status: prepared
+    seed: 51
+    code_commit: 0d0e50788b8d55329ce006cf27a878871b64cf96
+    code_snapshot: snapshots/0d0e50788b8d55329ce006cf27a878871b64cf96
+    command: bash annotation/run.sh SNAPSHOT OUT mtp
     slurm_job_id: null
     monitor_id: null
     resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 192G, walltime: "01:00:00"}
@@ -58,10 +82,10 @@ runs:
     fallback_reason: null
     inference:
       thinking_mode: low
-      settings: {tp: 4, dtype: bfloat16, mtp: false, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
+      settings: {tp: 4, dtype: bfloat16, mtp: true, num_speculative_tokens: 3, index_share_for_mtp_iteration: true, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
       sources: {sampling: Qwen4 model card, workload: docs/qwen-annotation.md}
     vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: null, samples: null}
-    notes: Authorized retry of exp-001-run-01 with CUDA host compiler preflight. Same seed and timing workload.
+    notes: Matched MTP timing pilot using the same 32 warmup and 128 measured pairs as run-02.
 staging:
   - id: stage-01
     status: failed
