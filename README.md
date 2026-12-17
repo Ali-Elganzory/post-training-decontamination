@@ -2,7 +2,7 @@
 
 How can we tell when a mathematics post-training record exposes a benchmark task, answer or solution? Two problems can share a technique without exposing the same instance. A response can also reveal a protected answer even when its prompt looks unrelated.
 
-This project studies that distinction and how to audit decisions to remove training records. The initial scope is mathematics. The annotation rubric and audit plan are drafts. No experimental results are claimed yet.
+This project studies that distinction and how to audit decisions to remove training records. The initial scope is mathematics. The annotation rubric and audit plan are drafts. The [first Qwen4 study](ledger/exp-001.yaml) reports single versus majority annotation results on the external mathematics pairs.
 
 ## Start here
 

@@ -1,6 +1,6 @@
 id: exp-001
 title: Repeated Qwen4 judgments of mathematics benchmark exposure
-status: in_progress
+status: completed
 kind: study
 module: annotation
 motivation: Measure whether repeated judgments reduce errors on easily confused math pairs and whether MTP improves annotation throughput.
@@ -14,7 +14,14 @@ design:
   resource_budget: One node, up to four L40S GPUs across the project. Sequential runs.
   agreement: User authorized one model, single vs three independent annotations and MTP off/on timing.
 artifacts: []
-findings: null
+findings:
+  reference: 594 pairs, 565 resolved including 130 exposure positives. Unweighted descriptive results.
+  single: {correct: 439, accuracy: 0.77699, macro_f1: 0.64237, tp: 121, fp: 8, precision: 0.93798, recall: 0.93077, abstentions: 6}
+  majority: {correct: 449, accuracy: 0.79469, macro_f1: 0.71414, tp: 122, fp: 4, precision: 0.96825, recall: 0.93846, abstentions: 6}
+  split_accuracy_single_majority: {calibration: [0.76471, 0.79529], heldout: [0.81429, 0.79286]}
+  agreement: {valid_triplets: 571, unanimous: 454, pairwise: 0.86165}
+  errors: Majority corrected 24 and lost 14. Of 116 majority errors, 78 confused changed instances and related distinct problems. Only one of four solution exposures was correctly classified.
+  caveat: The first vote contributes to the majority. Neither split was used for tuning. Abstentions count as accuracy errors.
 limitations: [Candidate-conditioned sample, correlated same-model errors, no end-to-end recall]
 follow_up_experiments: []
 runs:
@@ -89,26 +96,28 @@ runs:
     timing: {valid: 128, requests: 128, seconds: 15.1449, output_tokens: 19550, output_tokens_s: 1290.86, pairs_s: 8.4517, median_s: 2.823, p95_s: 6.398, accepted: 11625, drafted: 23799}
     notes: Same 128 IDs and 37068 input tokens as run-02. MTP increased pairs/s by 20.8% and output tokens/s by 35.0%. Single short comparison with different generated lengths. No quality assessment.
   - id: exp-001-run-04
-    status: prepared
+    status: completed
     seed: 51
     code_commit: 0d0e50788b8d55329ce006cf27a878871b64cf96
     code_snapshot: snapshots/0d0e50788b8d55329ce006cf27a878871b64cf96
     command: bash annotation/run.sh SNAPSHOT OUT evaluation
-    slurm_job_id: null
-    monitor_id: null
+    slurm_job_id: "private:exp-001-run-04"
+    monitor_id: "private:exp-001-run-04"
     resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 192G, walltime: "01:00:00"}
-    gpu_allocation: null
-    measured_usage: null
-    metrics_artifact: null
+    gpu_allocation: {model: L40S, count: 4, elapsed_seconds: 517}
+    measured_usage: {batch_max_rss_KiB: 56781568, gpu_util_mean_pct: 98.05, gpu_memory_peak_MiB: 43995, power_mean_W: 205.40}
+    metrics_artifact: runs/exp-001/exp-001-run-04/results/metrics.json
+    metrics_sha256: 66a7fb8c05ca87247cc6c55f08f27797f3c064660e4749c97aaf9ce26a540ce2
     inputs: [gsm8k-timing, qwen4, rlvr-reviewed-pairs]
-    attention_implementation: null
-    torch_compile: null
-    fallback_reason: null
+    attention_implementation: QWEN4_EXP_QSA_TRITON and GDN_ATTN
+    torch_compile: false
+    fallback_reason: Specialized attention kernels. Engine default CompilationMode.NONE, CUDA graphs enabled.
     inference:
       thinking_mode: low
       settings: {tp: 4, dtype: bfloat16, mtp: false, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
       sources: {sampling: Qwen4 model card, workload: docs/qwen-annotation.md}
-    vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: null, samples: null}
+    vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: 0, samples: 210, mean_running: 29.50, peak_waiting: 2, peak_kv_pct: 7.57}
+    timing: {requests: 1782, valid: 1757, truncated_at_2048: 25, seconds: 439.883, output_tokens_s: 1233.92, valid_s: 3.994}
     request_seeds: [51, 52, 53]
     notes: Frozen evaluation of 594 external pairs. Compare first pass with majority over three samples. GSM8K training pairs for warmup only.
 staging:

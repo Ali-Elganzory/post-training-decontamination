@@ -6,7 +6,7 @@ research_questions:
     experiments: [exp-001]
     revisions: []
   - id: rq-002
-    status: planned
+    status: evaluated
     question: How reliable are single and repeated Qwen4 judgments of mathematical benchmark exposure?
     source: docs/qwen-annotation.md
     experiments: [exp-001]
@@ -15,5 +15,6 @@ hypotheses:
   - id: h-001
     statement: Disagreement across three samples identifies pairs with more first-pass errors.
     research_questions: [rq-002]
-    status: proposed
-    evidence_notes: []
+    status: supported_in_sample
+    evidence_notes:
+      - "exp-001-run-04 first-pass errors among resolved complete triplets were 64/113 with disagreement versus 53/434 with unanimity. Excludes 18 incomplete resolved triplets."
