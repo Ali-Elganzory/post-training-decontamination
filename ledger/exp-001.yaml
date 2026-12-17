@@ -19,27 +19,27 @@ limitations: [Candidate-conditioned sample, correlated same-model errors, no end
 follow_up_experiments: []
 runs:
   - id: exp-001-run-01
-    status: prepared
+    status: failed
     seed: 51
     code_commit: fce87379636fc6e2c9a36d3609e25b33eea6f9f3
     code_snapshot: snapshots/fce87379636fc6e2c9a36d3609e25b33eea6f9f3
     command: bash annotation/run.sh SNAPSHOT OUT baseline
-    slurm_job_id: null
-    monitor_id: null
+    slurm_job_id: "private:exp-001-run-01"
+    monitor_id: "private:exp-001-run-01"
     resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 192G, walltime: "01:00:00"}
-    gpu_allocation: null
-    measured_usage: null
+    gpu_allocation: {model: L40S, count: 4, elapsed_seconds: 172}
+    measured_usage: {batch_max_rss_KiB: 55490740, total_cpu_seconds: 243.347, model_load_GiB_per_rank: 17.04}
     metrics_artifact: null
     inputs: [gsm8k-timing, qwen4]
-    attention_implementation: null
-    torch_compile: null
-    fallback_reason: null
+    attention_implementation: QWEN4_EXP_QSA_TRITON
+    torch_compile: false
+    fallback_reason: Qwen sparse attention uses specialized kernels. Engine selected CompilationMode.NONE by default, reason unconfirmed.
     inference:
       thinking_mode: low
       settings: {tp: 4, dtype: bfloat16, mtp: false, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
       sources: {sampling: Qwen4 model card, workload: docs/qwen-annotation.md}
     vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: null, samples: null}
-    notes: Baseline timing with 32 warmup pairs and 128 measured pairs. Scheduler and monitor identifiers kept in private manifest.
+    notes: Slurm FAILED 1:0. All four ranks loaded. FlashInfer sampling JIT failed before readiness because the default CUDA host compiler could not execute cc1plus. No timing requests or telemetry. Private manifest contains accounting and checksums.
 staging:
   - id: stage-01
     status: failed

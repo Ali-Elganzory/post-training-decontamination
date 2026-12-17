@@ -9,3 +9,7 @@ network configuration. Follow the project staging retry policy in configs/AGENTS
 Run the committed snapshot through run.sh with a fresh private output path.
 Keep responses, references and sampled telemetry private. Only aggregate
 results may enter the public ledger. Never use any external pair for tuning.
+
+The first baseline loaded all four ranks but failed during FlashInfer sampling JIT.
+Source compiler.sh before engine startup. It selects a C++ host compiler for nvcc
+and checks an SM89 translation unit. This succeeded on the login host only.

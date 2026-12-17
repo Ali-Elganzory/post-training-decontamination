@@ -13,6 +13,7 @@ cd "$snapshot/annotation"
 mkdir -p "$out"
 export HF_HUB_OFFLINE=1 UV_OFFLINE=1
 nvidia-smi > "$out/devices.txt"
+source ./compiler.sh
 port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
 extra=()
 client=()
