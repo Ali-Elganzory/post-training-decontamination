@@ -35,9 +35,27 @@ class ClientTest(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as d, patch.object(client, "timing", return_value=rows), \
              patch.object(client, "gpu", return_value=["GPU-test, 45, 600, 40"]):
             out = Path(d)/"results"
-            await client.run(Namespace(reference=None, out=out, port=runner.addresses[0][1],
+            await client.run(Namespace(family="qwen", reference=None, out=out, port=runner.addresses[0][1],
                                        concurrency=4))
             stats = json.loads((out/"metrics.json").read_text())
             self.assertEqual(stats["valid"], 8)
             self.assertEqual(stats["num_preemptions_total"], 0)
             self.assertEqual(stats["gpu_util_pct"]["peak"], 45)
+
+
+class FamilyTest(unittest.TestCase):
+    def test_requests(self):
+        from client import family_request
+        from study import request
+        row = dict(training_problem="a", benchmark_problem="b", benchmark_answer="c")
+        base = request(row, 51)
+        self.assertEqual(family_request(row, 51, "qwen"), base)
+        gemma = family_request(row, 51, "gemma")
+        oss = family_request(row, 51, "gptoss")
+        for body in (gemma, oss):
+            for key in ("messages", "structured_outputs", "seed", "max_tokens"):
+                self.assertEqual(body[key], base[key])
+        self.assertTrue(gemma["chat_template_kwargs"]["enable_thinking"])
+        self.assertEqual(gemma["top_k"], 64)
+        self.assertEqual(oss["reasoning_effort"], "low")
+        self.assertNotIn("chat_template_kwargs", oss)

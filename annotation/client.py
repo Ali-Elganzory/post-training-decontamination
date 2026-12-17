@@ -32,6 +32,18 @@ def gpu():
     return subprocess.check_output(cmd, text=True, timeout=8).strip().splitlines()
 
 
+def family_request(row, seed, family):
+    body = request(row, seed)
+    if family == "gemma":
+        body.update(top_k=64, chat_template_kwargs={"enable_thinking": True})
+    elif family == "gptoss":
+        body.pop("chat_template_kwargs")
+        body.update(reasoning_effort="low", top_k=-1, top_p=1.0)
+    elif family != "qwen":
+        raise ValueError(family)
+    return body
+
+
 async def run(args):
     timing_only = args.reference is None
     rows = timing() if timing_only else external(args.reference)
@@ -65,7 +77,7 @@ async def run(args):
             async with limit:
                 start = time.monotonic()
                 async with session.post(base+"/v1/chat/completions",
-                                        json=request(row, seed)) as resp:
+                                        json=family_request(row, seed, args.family)) as resp:
                     if resp.status != 200:
                         raise RuntimeError(f"HTTP {resp.status} for {row['pair_id']}: {(await resp.text())[:400]}")
                     obj = await resp.json()
@@ -108,7 +120,7 @@ async def run(args):
             after = await sample()
     delta = {k: after[k]-before[k] if k in before and k in after else None for k in COUNTERS}
     valid = sum(r["label"] in LABELS for r in records)
-    stats = dict(seconds=elapsed, requests=len(records), valid=valid, concurrency=args.concurrency,
+    stats = dict(family=args.family, seconds=elapsed, requests=len(records), valid=valid, concurrency=args.concurrency,
                  requests_s=len(records)/elapsed, valid_s=valid/elapsed,
                  output_tokens_s=sum(r["output"] for r in records)/elapsed,
                  prompt_tokens_s=sum(r["prompt"] for r in records)/elapsed,
@@ -138,6 +150,7 @@ async def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("out", type=Path)
+    parser.add_argument("--family", choices=["qwen", "gemma", "gptoss"], default="qwen")
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--reference", type=Path)
     parser.add_argument("--concurrency", type=int, default=32)
