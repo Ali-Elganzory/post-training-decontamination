@@ -11,6 +11,13 @@ research_questions:
     source: docs/qwen-annotation.md
     experiments: [exp-001]
     revisions: []
+  - id: rq-003
+    status: proposed
+    question: Does a cross-family annotator panel reduce shared classification errors at comparable review coverage and inference cost?
+    motivation: In exp-001-run-04 even unanimous judgments included 53 first-pass errors among 434 resolved complete triplets.
+    source: docs/annotation-guidelines.md
+    experiments: []
+    revisions: []
 hypotheses:
   - id: h-001
     statement: Disagreement across three samples identifies pairs with more first-pass errors.
