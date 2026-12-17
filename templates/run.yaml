@@ -1,0 +1,19 @@
+- id: exp-001-run-01
+  status: prepared
+  seed: 51
+  code_commit: null
+  code_snapshot: null
+  command: null
+  slurm_job_id: null
+  monitor_id: null
+  resource_request: {partition: null, account: null, nodes: null, gpus: null, cpus: null, memory: null, walltime: null}
+  gpu_allocation: null
+  measured_usage: null
+  metrics_artifact: null
+  inputs: []
+  attention_implementation: null
+  torch_compile: null
+  fallback_reason: null
+  inference: {thinking_mode: null, settings: {}, sources: {}}
+  vllm: {max_num_seqs: null, max_num_batched_tokens: null, concurrency: null, preemptions: null, samples: null}
+  notes: null

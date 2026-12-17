@@ -1,0 +1,20 @@
+# Copy to clusters.yaml for local use. Populate only after read-only verification.
+cluster: null
+job_prefix: "ptdecon-"
+verified_on: null
+sources: []
+associations: {accounts: [], qos: null, user_max_tres: null, user_max_jobs: null}
+hardware: {}
+partitions:
+  example_gpu:
+    hardware: null
+    account: null
+    scheduler: {max_time: null, preemption: null, max_gpus_per_job: null, max_gpus_per_user: null}
+    authorized: false
+    project_max_concurrent_gpus: null
+  example_cpu:
+    hardware: null
+    account: null
+    scheduler: {max_time: null, preemption: null, max_cpus_per_user: null}
+    authorized: false
+    project_max_concurrent_nodes: null

@@ -1,0 +1,9 @@
+inputs:
+  - id: rlvr-reviewed-pairs
+    path: rlvr-reviewed-pairs.csv
+    sha256: 266fc4a802b05ec7a53b2cb15250abc986ca15dd29c541248bcb0ec53bc3692f
+    rows: 594
+    splits: {calibration: 448, heldout: 146}
+    permitted_use: external_evaluation_only
+    source_revision: null
+    distribution: local_only

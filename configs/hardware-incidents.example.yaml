@@ -1,0 +1,3 @@
+# Each entry needs observed_on, node, job_id, error, evidence and persistence.
+# Set persistence to null for an isolated observation.
+incidents: []

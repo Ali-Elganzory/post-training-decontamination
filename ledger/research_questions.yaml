@@ -1,0 +1,8 @@
+research_questions:
+  - id: rq-001
+    status: proposed
+    question: "How reliably can we identify task, answer and solution exposure in mathematics post-training records while distinguishing shared skills from shared tasks?"
+    source: docs/annotation-guidelines.md
+    experiments: []
+    revisions: []
+hypotheses: []

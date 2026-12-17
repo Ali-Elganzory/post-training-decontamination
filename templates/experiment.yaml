@@ -1,0 +1,20 @@
+id: exp-001
+title: null
+status: proposed
+kind: study
+module: null
+motivation: null
+uncertainty: null
+design:
+  protocol: null
+  sources: []
+  baselines: []
+  metrics: []
+  seeds: [51]
+  resource_budget: null
+  agreement: null
+artifacts: []
+findings: null
+limitations: []
+follow_up_experiments: []
+runs: []
