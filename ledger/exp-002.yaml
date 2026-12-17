@@ -1,6 +1,6 @@
 id: exp-002
 title: Cross-family voting on mathematical benchmark exposure
-status: in_progress
+status: completed
 kind: study
 module: annotation
 motivation: Repeated Qwen votes can agree on the wrong label. Test whether another family catches those errors.
@@ -20,7 +20,16 @@ artifacts:
   - path: private/exp-002/qwen-audit.csv
     sha256: acb4fbee210a24a4fb50fda698993d4a6df37d02209c65f3e5fe80a0f479525a
     note: Review of 30 unique resolved pairs with any Qwen seed or majority binary mismatch including missed positive abstentions. 15 supported, 13 policy-sensitive, 2 unresolved. No reference changes.
-findings: null
+  - path: private/exp-002/panel.json
+    sha256: 3a1dd31da9f9b53c736f5c98516b05a87a61529cf4dca7d3faa0f9cc1853a098
+    reproduce: Source configs/workspace-env.sh and run python3 annotation/panel.py from the root.
+findings:
+  sample: 565 resolved pairs including 130 published positives. The remaining 29 contribute to agreement only.
+  panel: {tp: 126, fp: 14, fn: 4, precision: 0.90, recall: 0.96923, coverage: 0.98761, abstentions: 7, macro_f1: 0.66662}
+  agreement: {complete_triplets: 577, pairwise: 0.70768, unanimous: 0.56499}
+  comparison: Panel corrected four Qwen majority misses and added ten false positives. Errors rose from 7 to 10 on calibration and 5 to 8 on heldout.
+  cost: Estimated timed GPU seconds for 594 pairs were 2547 for the panel versus 1760 for Qwen majority. Singles use a third of each three-pass time. Startup and warmup excluded.
+  caveat: Equal error costs assumed. Different model settings, output lengths and kernels limit speed comparisons. No corpus recall estimate.
 limitations: [Equal vote counts need not imply equal GPU cost, retrospective review with access to reference rationales, candidate-conditioned sample]
 follow_up_experiments: []
 runs:
@@ -100,25 +109,29 @@ runs:
     single: {tp: 126, fp: 21, precision: 0.85714, recall: 0.96923, abstentions: 10, macro_f1: 0.67288}
     majority: {tp: 127, fp: 22, precision: 0.85235, recall: 0.97692, abstentions: 5, macro_f1: 0.68335}
   - id: exp-002-run-04
-    status: prepared
+    status: completed
     seed: 51
     code_commit: f6954535308cb116416cd901bcc20216efd180ef
     code_snapshot: snapshots/f6954535308cb116416cd901bcc20216efd180ef
     command: bash annotation/run.sh SNAPSHOT OUT evaluation gptoss
-    slurm_job_id: null
-    monitor_id: null
+    slurm_job_id: "private:exp-002-run-04"
+    monitor_id: "private:exp-002-run-04"
     resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 128G, walltime: "01:00:00"}
-    gpu_allocation: null
-    measured_usage: null
-    metrics_artifact: null
+    gpu_allocation: {model: L40S, count: 4, elapsed_seconds: 185}
+    measured_usage: {batch_max_rss_KiB: 17932772, gpu_util_mean_pct: 99.42, gpu_memory_peak_MiB: 43573, power_mean_W: 234.96}
+    metrics_artifact: runs/exp-002/exp-002-run-04/results/metrics.json
+    metrics_sha256: ceceb02ed2736f09e3f34cbe90e2ad9c1809b9a0e29e202bd6f7e2eb9aac7718
     inputs: [gsm8k-timing, gpt-oss, rlvr-reviewed-pairs]
-    attention_implementation: auto
-    torch_compile: null
-    fallback_reason: null
+    attention_implementation: TRITON_ATTN
+    torch_compile: true
+    fallback_reason: Triton for attention sinks on Ada as in run-02. Marlin MXFP4 experts.
     inference:
       thinking_mode: low
       settings: {tp: 4, dtype: bfloat16, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 1.0, top_k: -1, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
       sources: {sampling: unit temperature and unrestricted sampling, reasoning: low effort for bounded outputs, workload: docs/qwen-annotation.md}
-    vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: null, samples: null}
+    vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: 0, samples: 57, mean_running: 29.96, peak_waiting: 2, peak_kv_pct: 0.708}
     request_seeds: [51, 52, 53]
     notes: Frozen evaluation of 594 external pairs. GSM8K warmup only. Keep concurrency at 32 given high pilot utilization and zero preemptions.
+    timing: {requests: 1782, valid: 1782, truncated_at_2048: 0, seconds: 118.284, output_tokens_s: 1503.07, valid_s: 15.065, median_latency_s: 1.943}
+    single: {tp: 121, fp: 15, precision: 0.88971, recall: 0.93077, abstentions: 0, macro_f1: 0.52488}
+    majority: {tp: 122, fp: 12, precision: 0.91045, recall: 0.93846, abstentions: 2, macro_f1: 0.54496}
