@@ -27,3 +27,6 @@ staging:
   - id: engine-check
     status: resolved
     reason: Stable 0.35.0 lacked the Qwen4MoeForConditionalGeneration registry entry. Official nightly b5ee5b17587c23ca417d5bb291e5f3f3dc877ea7 registers it. Hardware execution unverified.
+  - id: stage-02
+    status: prepared
+    reason: Authorized retry with login proxy initialization. Package index preflight succeeded. Workspace quota service unavailable.
