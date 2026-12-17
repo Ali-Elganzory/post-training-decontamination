@@ -13,6 +13,9 @@ design:
   seeds: [51, 52, 53]
   resource_budget: Sequential pilots and evaluations within four concurrent L40S GPUs across the project. Reuse Qwen predictions.
   agreement: User requested both models, within-family and cross-family votes and separate inspection of Qwen binary errors.
+staging_attempts:
+  - {id: stage-01, status: failed, reason: "CLI treated the second exclusion as a literal filename for both models."}
+  - {id: stage-02, status: planned, fix: "Repeat --exclude for each pattern and verify with dry runs."}
 artifacts:
   - path: private/exp-002/qwen-audit.csv
     sha256: acb4fbee210a24a4fb50fda698993d4a6df37d02209c65f3e5fe80a0f479525a

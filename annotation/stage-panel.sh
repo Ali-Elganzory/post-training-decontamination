@@ -8,7 +8,7 @@ export HF_HUB_DISABLE_XET=1 HF_HUB_DOWNLOAD_TIMEOUT=180
 stage_model() {
     local repo=$1 revision=$2
     uvx --from huggingface-hub hf download "$repo" --repo-type model --revision "$revision" \
-        --exclude 'metal/*' 'original/*' --max-workers 4 || return 1
+        --exclude 'metal/*' --exclude 'original/*' --max-workers 4 || return 1
     python3 - "$HF_HUB_CACHE/models--${repo//\//--}/snapshots/$revision" <<'PY'
 import json
 import sys
