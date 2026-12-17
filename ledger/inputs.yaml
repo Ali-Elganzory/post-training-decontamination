@@ -7,3 +7,12 @@ inputs:
     permitted_use: external_evaluation_only
     source_revision: null
     distribution: local_only
+  - id: gsm8k-timing
+    source: openai/gsm8k
+    source_revision: 740312add88f781978c0658806c59bc2815b9866
+    file: main/train-00000-of-00001.parquet
+    permitted_use: timing_only
+  - id: qwen4
+    source: Qwen/Qwen4-35B-A3B
+    source_revision: c93e56b88723044caa5fb44d752795e41f7a0cc8
+    type: model

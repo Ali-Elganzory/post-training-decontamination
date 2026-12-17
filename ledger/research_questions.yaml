@@ -3,6 +3,17 @@ research_questions:
     status: proposed
     question: "How reliably can we identify task, answer and solution exposure in mathematics post-training records while distinguishing shared skills from shared tasks?"
     source: docs/annotation-guidelines.md
-    experiments: []
+    experiments: [exp-001]
     revisions: []
-hypotheses: []
+  - id: rq-002
+    status: planned
+    question: How reliable are single and repeated Qwen4 judgments of mathematical benchmark exposure?
+    source: docs/qwen-annotation.md
+    experiments: [exp-001]
+    revisions: []
+hypotheses:
+  - id: h-001
+    statement: Disagreement across three samples identifies pairs with more first-pass errors.
+    research_questions: [rq-002]
+    status: proposed
+    evidence_notes: []

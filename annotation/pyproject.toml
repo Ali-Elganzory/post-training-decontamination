@@ -1,0 +1,11 @@
+[project]
+name = "annotation"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["vllm==0.36.0rc1.dev258+gb5ee5b175", "pyarrow", "aiohttp", "scikit-learn", "prometheus-client"]
+
+[tool.uv]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+vllm = { url = "https://wheels.vllm.ai/b5ee5b17587c23ca417d5bb291e5f3f3dc877ea7/vllm-0.36.0rc1.dev258%2Bgb5ee5b175-cp311-abi3-manylinux_2_28_x86_64.whl" }

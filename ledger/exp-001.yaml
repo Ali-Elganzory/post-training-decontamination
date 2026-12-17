@@ -1,0 +1,29 @@
+id: exp-001
+title: Repeated Qwen4 judgments of mathematics benchmark exposure
+status: planned
+kind: study
+module: annotation
+motivation: Measure whether repeated judgments reduce errors on easily confused math pairs and whether MTP improves annotation throughput.
+uncertainty: null
+design:
+  protocol: docs/qwen-annotation.md
+  sources: [https://arxiv.org/abs/2610.21229, https://huggingface.co/Qwen/Qwen4-35B-A3B]
+  baselines: [single seed 51, MTP disabled]
+  metrics: [accuracy, macro-F1, precision, recall, agreement, abstention, output tokens/s, pairs/s, GPU utilization, preemptions]
+  seeds: [51, 52, 53]
+  resource_budget: One node, up to four L40S GPUs across the project. Sequential runs.
+  agreement: User authorized one model, single vs three independent annotations and MTP off/on timing.
+artifacts: []
+findings: null
+limitations: [Candidate-conditioned sample, correlated same-model errors, no end-to-end recall]
+follow_up_experiments: []
+runs: []
+staging:
+  - id: stage-01
+    status: failed
+    exit_code: 2
+    reason: Package index connection timed out before hf CLI installation. Monitor service lacked login proxy variables. No dataset or model staged.
+    retry: Requires explicit user instruction.
+  - id: engine-check
+    status: resolved
+    reason: Stable 0.35.0 lacked the Qwen4MoeForConditionalGeneration registry entry. Official nightly b5ee5b17587c23ca417d5bb291e5f3f3dc877ea7 registers it. Hardware execution unverified.
