@@ -65,27 +65,52 @@ runs:
     timing: {valid: 128, requests: 128, seconds: 18.2951, output_tokens: 17489, output_tokens_s: 955.94, pairs_s: 6.9964, median_s: 3.799, p95_s: 7.578}
     notes: All measured IDs verified. FlashInfer sampling succeeded. Short single-pass timing excludes initialization and warmup. No quality assessment.
   - id: exp-001-run-03
-    status: prepared
+    status: completed
     seed: 51
     code_commit: 0d0e50788b8d55329ce006cf27a878871b64cf96
     code_snapshot: snapshots/0d0e50788b8d55329ce006cf27a878871b64cf96
     command: bash annotation/run.sh SNAPSHOT OUT mtp
+    slurm_job_id: "private:exp-001-run-03"
+    monitor_id: "private:exp-001-run-03"
+    resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 192G, walltime: "01:00:00"}
+    gpu_allocation: {model: L40S, count: 4, elapsed_seconds: 120}
+    measured_usage: {batch_max_rss_KiB: 58450756, gpu_util_mean_pct: 97.97, gpu_memory_peak_MiB: 43971, power_mean_W: 203.77}
+    metrics_artifact: runs/exp-001/exp-001-run-03/results/metrics.json
+    metrics_sha256: eeee3b63241a5fadf3fe2a9903795baf0fe7533781f0c9e48277bc5fbbd1310f
+    inputs: [gsm8k-timing, qwen4]
+    attention_implementation: QWEN4_EXP_QSA_TRITON and GDN_ATTN
+    torch_compile: false
+    fallback_reason: Model-specific sparse attention and gated delta kernels. Engine default CompilationMode.NONE, CUDA graphs enabled.
+    inference:
+      thinking_mode: low
+      settings: {tp: 4, dtype: bfloat16, mtp: true, num_speculative_tokens: 3, index_share_for_mtp_iteration: true, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
+      sources: {sampling: Qwen4 model card, workload: docs/qwen-annotation.md}
+    vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: 0, samples: 8, mean_running: 22.125, peak_waiting: 2, peak_kv_pct: 17.56}
+    timing: {valid: 128, requests: 128, seconds: 15.1449, output_tokens: 19550, output_tokens_s: 1290.86, pairs_s: 8.4517, median_s: 2.823, p95_s: 6.398, accepted: 11625, drafted: 23799}
+    notes: Same 128 IDs and 37068 input tokens as run-02. MTP increased pairs/s by 20.8% and output tokens/s by 35.0%. Single short comparison with different generated lengths. No quality assessment.
+  - id: exp-001-run-04
+    status: prepared
+    seed: 51
+    code_commit: 0d0e50788b8d55329ce006cf27a878871b64cf96
+    code_snapshot: snapshots/0d0e50788b8d55329ce006cf27a878871b64cf96
+    command: bash annotation/run.sh SNAPSHOT OUT evaluation
     slurm_job_id: null
     monitor_id: null
     resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 192G, walltime: "01:00:00"}
     gpu_allocation: null
     measured_usage: null
     metrics_artifact: null
-    inputs: [gsm8k-timing, qwen4]
+    inputs: [gsm8k-timing, qwen4, rlvr-reviewed-pairs]
     attention_implementation: null
     torch_compile: null
     fallback_reason: null
     inference:
       thinking_mode: low
-      settings: {tp: 4, dtype: bfloat16, mtp: true, num_speculative_tokens: 3, index_share_for_mtp_iteration: true, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
+      settings: {tp: 4, dtype: bfloat16, mtp: false, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
       sources: {sampling: Qwen4 model card, workload: docs/qwen-annotation.md}
     vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: null, samples: null}
-    notes: Matched MTP timing pilot using the same 32 warmup and 128 measured pairs as run-02.
+    request_seeds: [51, 52, 53]
+    notes: Frozen evaluation of 594 external pairs. Compare first pass with majority over three samples. GSM8K training pairs for warmup only.
 staging:
   - id: stage-01
     status: failed
