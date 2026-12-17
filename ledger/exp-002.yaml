@@ -25,24 +25,48 @@ limitations: [Equal vote counts need not imply equal GPU cost, retrospective rev
 follow_up_experiments: []
 runs:
   - id: exp-002-run-01
-    status: prepared
+    status: completed
     seed: 51
     code_commit: f6954535308cb116416cd901bcc20216efd180ef
     code_snapshot: snapshots/f6954535308cb116416cd901bcc20216efd180ef
     command: bash annotation/run.sh SNAPSHOT OUT baseline gemma
+    slurm_job_id: "private:exp-002-run-01"
+    monitor_id: "private:exp-002-run-01"
+    resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 128G, walltime: "01:00:00"}
+    gpu_allocation: {model: L40S, count: 4, elapsed_seconds: 279}
+    measured_usage: {batch_max_rss_KiB: 59811132, gpu_util_mean_pct: 99.19, gpu_memory_peak_MiB: 43225, power_mean_W: 238.83}
+    metrics_artifact: runs/exp-002/exp-002-run-01/results/metrics.json
+    metrics_sha256: 84db5b8cb112cebfb941191353e6e99ca1f4541aa3cad480630f94f0f07d91a6
+    inputs: [gsm8k-timing, gemma4]
+    attention_implementation: TRITON_ATTN
+    torch_compile: true
+    fallback_reason: vLLM forced Triton across all 60 layers for mixed 256 and 512 head dimensions on Ada.
+    inference:
+      thinking_mode: enabled
+      settings: {tp: 4, dtype: bfloat16, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 64, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
+      sources: {sampling: pinned Gemma model card, workload: docs/qwen-annotation.md}
+    vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: 0, samples: 38, mean_running: 19.71, peak_waiting: 1, peak_kv_pct: 9.55}
+    notes: GSM8K timing only. All responses validated before engine teardown.
+    timing: {requests: 128, valid: 128, seconds: 78.985, output_tokens_s: 472.79, valid_s: 1.621, median_latency_s: 11.09}
+  - id: exp-002-run-02
+    status: prepared
+    seed: 51
+    code_commit: f6954535308cb116416cd901bcc20216efd180ef
+    code_snapshot: snapshots/f6954535308cb116416cd901bcc20216efd180ef
+    command: bash annotation/run.sh SNAPSHOT OUT baseline gptoss
     slurm_job_id: null
     monitor_id: null
     resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 128G, walltime: "01:00:00"}
     gpu_allocation: null
     measured_usage: null
     metrics_artifact: null
-    inputs: [gsm8k-timing, gemma4]
+    inputs: [gsm8k-timing, gpt-oss]
     attention_implementation: auto
     torch_compile: null
     fallback_reason: null
     inference:
-      thinking_mode: enabled
-      settings: {tp: 4, dtype: bfloat16, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 64, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
-      sources: {sampling: pinned Gemma model card, workload: docs/qwen-annotation.md}
+      thinking_mode: low
+      settings: {tp: 4, dtype: bfloat16, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 1.0, top_k: -1, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
+      sources: {sampling: unit temperature and unrestricted sampling, reasoning: low effort for bounded outputs, workload: docs/qwen-annotation.md}
     vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: null, samples: null}
-    notes: GSM8K timing only. Verify attention backend for 512-dimensional global heads and compilation from startup log.
+    notes: GSM8K timing only. Native MXFP4 weights with BF16 compute. Verify kernels and compilation from startup log.
