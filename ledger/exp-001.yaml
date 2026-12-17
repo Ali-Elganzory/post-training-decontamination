@@ -40,6 +40,28 @@ runs:
       sources: {sampling: Qwen4 model card, workload: docs/qwen-annotation.md}
     vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: null, samples: null}
     notes: Slurm FAILED 1:0. All four ranks loaded. FlashInfer sampling JIT failed before readiness because the default CUDA host compiler could not execute cc1plus. No timing requests or telemetry. Private manifest contains accounting and checksums.
+  - id: exp-001-run-02
+    status: prepared
+    seed: 51
+    code_commit: 0d0e50788b8d55329ce006cf27a878871b64cf96
+    code_snapshot: snapshots/0d0e50788b8d55329ce006cf27a878871b64cf96
+    command: bash annotation/run.sh SNAPSHOT OUT baseline
+    slurm_job_id: null
+    monitor_id: null
+    resource_request: {partition: private, account: private, nodes: 1, gpus: 4, cpus: 16, memory: 192G, walltime: "01:00:00"}
+    gpu_allocation: null
+    measured_usage: null
+    metrics_artifact: null
+    inputs: [gsm8k-timing, qwen4]
+    attention_implementation: null
+    torch_compile: null
+    fallback_reason: null
+    inference:
+      thinking_mode: low
+      settings: {tp: 4, dtype: bfloat16, mtp: false, max_model_len: 8192, max_tokens: 2048, temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0, repetition_penalty: 1.0}
+      sources: {sampling: Qwen4 model card, workload: docs/qwen-annotation.md}
+    vllm: {max_num_seqs: 32, max_num_batched_tokens: 8192, concurrency: 32, preemptions: null, samples: null}
+    notes: Authorized retry of exp-001-run-01 with CUDA host compiler preflight. Same seed and timing workload.
 staging:
   - id: stage-01
     status: failed
