@@ -9,6 +9,7 @@ This project studies that distinction and how to audit decisions to remove train
 | To understand | Read |
 | --- | --- |
 | What reviewers label and how they handle ambiguity | [Annotation guidelines](docs/annotation-guidelines.md) |
+| Proposed domain policies and evaluation benchmarks | [Four-domain proposal](docs/domain-policies.md) |
 | How to reuse reviews and sample an audit | [Pair reuse and corpus audits](docs/audit-and-reuse.md) |
 | Proposed questions, hypotheses and links to experiments | [Research index](ledger/research_questions.yaml) |
 | Evaluation data provenance and restrictions | [Input manifest](ledger/inputs.yaml) |

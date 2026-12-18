@@ -51,6 +51,8 @@ First distinguish missing information from absent tasks. Use `no_task` when the 
 
 Both directions of containment count as contamination. When one side asks for a fraction and the other explicitly asks for that same fraction followed by a numerator-plus-denominator calculation, the latter subsumes the former. Record the transformation as evidence. A step that happens to occur in one solution, a shared fact or a generic prerequisite does not establish containment.
 
+A training question asking for a derivative and a benchmark asking only for the maximum of the same function are different tasks. Retain the pair when no additional exposure exists. If the benchmark explicitly requests both results, it subsumes the derivative task.
+
 ### Review for derived equivalence
 
 When a changed input, predicate or constraint plausibly preserves the same event, feasible set or underlying relation through a substantive deduction, flag for review before assigning a negative decision. Give the argument and state what remains to be verified. For example, an apparent divisibility change can be redundant under a digit restriction, and two descriptions of a dice event can select the same outcomes. A matching answer or method alone is insufficient. A direct renaming requires no such deduction and stays equivalent.
