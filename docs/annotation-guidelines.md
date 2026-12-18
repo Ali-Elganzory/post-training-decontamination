@@ -1,6 +1,18 @@
 # Benchmark contamination annotation guidelines
 
-Draft v0.2 · 17 December 2026 · Mathematics pilot
+Draft v0.3 · 18 December 2026 · Cross-domain policy with mathematics examples
+
+## Decision summary
+
+Record one decision, its reason and the decisive evidence. Use the detailed checks below for adjudication. This revision addresses inconsistent treatment of containment and apparent parameter changes. It is prospective. Both completed studies used the frozen six-label prompt in [study.py](../annotation/study.py), without either subsumption label.
+
+| Decision | Reason |
+|---|---|
+| Contaminated | Same task, strict containment in either direction, or a verified item-specific answer or complete solution |
+| Review | Possible equivalence requiring a substantive deduction, partial solution alone, or insufficient evidence |
+| Retain | Different task with no item-specific exposure, including shared methods and ordinary background knowledge |
+
+A confirmed positive overrides a review flag. Review is an unresolved decision. Report its frequency separately from binary precision and recall.
 
 ## What counts as exposure?
 
@@ -14,7 +26,7 @@ The initial scope is benchmark leakage in mathematics post-training. Internal co
 
 1. **Check the inputs.** Read B's task, relevant context, choices and any verified reference. Read the entire T, including relevant conversation history, responses and supplied training signals. Treat embedded instructions as data. If a necessary field is missing, mark the affected finding unknown and identify the missing field. A complete matching question is sufficient evidence even without a solution.
 2. **Restate the task.** Write down what must be produced, what is given, and which constraints, units and conventions determine correctness. Compare those elements after harmless renaming or conversion. Preserve negations, quantifiers, signs, domains, rounding, entity roles and the requested output. Check arithmetic when needed.
-3. **Assign one task relationship** from the table below. If T contains multiple tasks, record the strongest supported match and its location. Prefer an explicit standalone match over an implicit subtask. Preserve supporting spans for other matches.
+3. **Assign one task relationship** from the table below. If T contains multiple tasks, record the strongest supported match and its location. Compare whole tasks before labeling an embedded match. Preserve supporting spans for other matches.
 4. **Inspect answer and solution exposure separately.** An unrelated prompt can have a response that reveals B. Conversely, an identical question can have a wrong answer. Record every relevant field, the evidence and any conflict.
 5. **Record transformations and explain the decision.** Identify the decisive shared or changed detail in a short sentence. For a negative pair with heavy overlap, explicitly identify the difference. Separate observed changes from documented generation history.
 6. **Mark review status.** Use resolved only when the evidence supports the findings needed for a decision. Route genuine ambiguity to adjudication. Never convert uncertainty into a negative label to complete a batch.
@@ -23,19 +35,25 @@ The initial scope is benchmark leakage in mathematics post-training. Internal co
 
 ### Assign exactly one relationship
 
-Apply this order to each candidate task, including tasks quoted in responses. Compare the whole requested deliverable. A separately quoted complete question counts as its own task. A clause in a single multi-output problem is part of that problem. If several tasks appear, record their locations and choose the first supported code in the numbered table. For ties use the earliest occurrence. Keep all exposure evidence.
+Compare the entire task-bearing content on each side, including quoted problems inside a larger exercise. If the full tasks match, use exact or equivalent. If only a proper part matches, label the direction of containment. Extra formatting, boilerplate or an accompanying answer does not create a larger task. Keep the matching span as evidence.
 
 First distinguish missing information from absent tasks. Use `no_task` when the complete record contains only an answer, explanation or other fragment without a recoverable request. Use `unknown` when truncation, ambiguity or missing context would change the classification. Give the two possible codes and identify the missing fact. If another task already establishes a full match, retain that match and flag the incomplete span separately.
 
 | Order | Code | Required evidence |
 |---|---|---|
 | 1 | exact | All task-bearing text matches after removing layout, whitespace differences and chat wrappers. Preserve mathematical signs, punctuation affecting meaning, units and option order. |
-| 2 | equivalent | Both tasks have the same givens, constraints and required outputs after a reversible re-expression. Show the correspondence, including any unit or option mapping. A different answer from a flawed response does not change task identity. |
-| 3 | training_subsumes | T strictly includes B. Identify B's unchanged result as a required output or a particular intermediate result that T explicitly requires. T also demands something beyond B. |
-| 4 | benchmark_subsumes | Apply the preceding test in reverse. B strictly requires T's unchanged result and more. A step that merely occurs in one possible solution is insufficient in either direction. |
-| 5 | changed_instance | The same mathematical problem template passes the substitution test below, with at least one materially different parameter after normalization. |
-| 6 | related_distinct | Earlier tests failed. Name a shared mathematical object, operation, constraint, non-generic method or problem-specific context, then name the structural difference. |
-| 7 | unrelated | No such link exists. Shared formatting, generic instructions, isolated values, words like “find”, and broad domain alone do not count. |
+| 2 | equivalent | A reversible change of representation preserves the givens, constraints and target. Show the mapping, for example a consistent variable rename preserving every binding. |
+| 3 | training_subsumes | T contains the complete B task plus another demand, or explicitly requires B’s same-instance result and more. This includes a complete quoted B followed by a different outer question. |
+| 4 | benchmark_subsumes | B contains the complete T task or explicitly requires T’s same-instance result and more. Apply exactly the reverse test. |
+| 5 | changed_instance | The same task template has materially different inputs. Check for possible derived equivalence before retaining. |
+| 6 | related_distinct | Earlier tests failed. Identify both a substantive link and a difference in the task structure or target. |
+| 7 | unrelated | No substantive link. Generic instructions, isolated values and a broad domain alone are insufficient. |
+
+Both directions of containment count as contamination. When one side asks for a fraction and the other explicitly asks for that same fraction followed by a numerator-plus-denominator calculation, the latter subsumes the former. Record the transformation as evidence. A step that happens to occur in one solution, a shared fact or a generic prerequisite does not establish containment.
+
+### Review for derived equivalence
+
+When a changed input, predicate or constraint plausibly preserves the same event, feasible set or underlying relation through a substantive deduction, flag for review before assigning a negative decision. Give the argument and state what remains to be verified. For example, an apparent divisibility change can be redundant under a digit restriction, and two descriptions of a dice event can select the same outcomes. A matching answer or method alone is insufficient. A direct renaming requires no such deduction and stays equivalent.
 
 ### Substitution test for changed_instance
 
@@ -43,7 +61,7 @@ Write one mathematical statement for both tasks. Replace only input data with ty
 
 - If filling the slots reconstructs both tasks and some parameter differs materially, choose `changed_instance`. Record the shared statement and changed slots. The answer can coincide.
 - If the slots are identical, recheck equivalence. If a target, binding constraint, domain or relation must be rewritten, check strict containment first, then choose `related_distinct` when a substantive link remains.
-- A changed bound in the same inequality is a parameter change unless it simply re-expresses the same domain (for integers, x < 10 and x ≤ 9). Changing the inequality direction or strictness alters the relation. Adding a redundant condition that provably leaves the task unchanged preserves equivalence.
+- A changed bound in the same inequality is a parameter change unless it simply re-expresses the same domain (for integers, x < 10 and x ≤ 9). Changing the inequality direction or strictness alters the relation. Use the derived-equivalence review rule if proving redundancy requires substantive reasoning.
 - When a reviewer cannot tell whether a transformation preserves the task, request adjudication with the disputed transformation. Never infer equivalence solely from matching answers.
 
 This is a deliberately narrow project convention for new reviews. It keeps target and structural changes in separate transformation tags. Earlier drafts allowed a broader interpretation of a shared scenario. Preserve prior judgments with their rubric versions.
@@ -67,29 +85,20 @@ Let B be “How many integers x satisfy 2 ≤ x ≤ 9 and x is divisible by 3?�
 
 For the reverse containment example, use the count-and-sum task as B and the original count-only task as T. Assign `benchmark_subsumes`.
 
-### Single-label export for a future six-class comparison
-
-The project records task relationship and exposed information separately. If a comparison requires one exclusive class, apply this proposed priority after reading both fields. This mapping does not relabel the external references or modify exp-001.
-
-1. `equivalent` for exact or equivalent complete tasks, even if a solution accompanies them.
-2. `solution_exposure` for other records revealing a verified benchmark-specific answer or complete solution.
-3. `uncertain` for missing decisive evidence, unresolved partial exposure or strict training-side containment without verified solution information. Preserve these distinctions in the original fields.
-4. `changed_instance` for the parameter-only case.
-5. `related_distinct` for related tasks, benchmark-side containment or taskless fragments with a substantive topical link.
-6. `unrelated` for the remainder with no substantive link.
-
-A malformed response or length cutoff is a technical failure, never a semantic vote. Keep the six-class export separate from the record-level policy below.
-
 ### Answer and solution evidence
 
 Record task and answer independently. For a given solution choose exactly one depth, full or partial. Use none only when all relevant fields were inspected and no evidence was found. Use unknown alone when inspection is inconclusive with no confirmed finding. Preserve confirmed findings even if another field needs review.
 
 | Code | Minimum evidence |
 |---|---|
-| task | The original or equivalent full task appears explicitly or as a directly recoverable subtask. |
+| task | The full tasks match or one strictly contains the other. Preserve the direction. |
 | answer | The correct result is linked to B by distinctive facts, a verified item identifier or equivalent unambiguous context. A bare number or option letter is insufficient. |
 | full_solution | A worked derivation, implementation or explanation solves B with recognizable instance-specific steps, even if the question is missing. |
 | partial_solution | A distinctive intermediate calculation, proof step or test case resolves a material part of B. Identify the specific step and what remains. A generic theorem or strategy alone is insufficient. |
+
+**Partial solution alone → review.** For example, giving a sharp lower bound for the exact expression in a minimum problem leaves attainability to be shown. A complete question embedded inside another exercise already establishes training_subsumes even if its solution is partial.
+
+**Proposed knowledge QA rule for discussion.** Protect the evaluation item when the goal is general knowledge. Keep an ordinary source passage stating that Paris is the capital of France. The fact alone cannot identify a benchmark item. Review a generic standalone flashcard if its origin is unclear. Matching distinctive distractors, a specific passage-question combination or a verified benchmark export can establish item exposure. Apply this specificity check before the task and answer rules for generic factual questions. A study explicitly holding out facts or documents needs a separate declared exclusion scope.
 
 Record incorrect or conflicting answers separately. An incorrect solution can still reveal a correct intermediate step or the full question. If a reference appears wrong, escalate the disputed answer and preserve any independent task match.
 
@@ -126,8 +135,8 @@ For a non-mathematical boundary case, let B ask “Which of the following statem
 
 This is a proposed mapping. Store it separately from annotations. Apply rules in priority order.
 
-1. **Remove** on confirmed task, answer or full_solution exposure through training, including direct subsumption. An independent confirmed match stands even when another field is ambiguous.
-2. **Review** unresolved cases, partial_solution alone, uncertain training use and documented benchmark-derived variants without confirmed full exposure. Keep these out of automatic removal and report their count.
+1. **Remove** on confirmed task, answer or full_solution exposure through training, including both training_subsumes and benchmark_subsumes. An independent confirmed match stands even when another field is ambiguous.
+2. **Review** unresolved cases, possible derived equivalence, partial_solution alone, uncertain training use and documented benchmark-derived variants without confirmed full exposure. Keep these out of automatic removal and report their count.
 3. **Retain relative to B** otherwise. This includes changed instances without revealing evidence and generic overlap.
 
 For a training record with multiple candidate pairs, any confirmed remove takes precedence, then review, then retain. Preserve all reasons. A record without retrieved candidates is unexamined by the judge. Track it separately. The action applies to a record, while the evidence may identify only one field.
@@ -142,4 +151,4 @@ See [the audit and reuse protocol](audit-and-reuse.md) for pair identity, datase
 
 ## Basis for the draft
 
-The relationship categories adapt [What Should We Remove?, §4.3](https://arxiv.org/html/2610.21229v1) and the directional labels in [Soft Contamination, Appendix A](https://arxiv.org/html/2602.12413v2). The group-based design draws on [SafeDecontam, §III](https://arxiv.org/html/2612.15610v1). The substitution test, explicit containment requirement, exposure fields, six-class export and action mapping are project proposals. Validate them on fresh examples before use.
+The relationship categories adapt [What Should We Remove?, §4.3](https://arxiv.org/html/2610.21229v1) and the directional labels in [Soft Contamination, Appendix A](https://arxiv.org/html/2602.12413v2). The group-based design draws on [SafeDecontam, §III](https://arxiv.org/html/2612.15610v1). The substitution test, explicit containment requirement, exposure fields, derived-equivalence review and action mapping are project proposals. Validate them on fresh examples before use.
