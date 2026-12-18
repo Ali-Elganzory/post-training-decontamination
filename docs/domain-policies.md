@@ -24,18 +24,20 @@ A request to differentiate a function and a request to maximize it are different
 
 **Proposed benchmark.** Use [SVAMP](https://github.com/arkilpatel/SVAMP) as the source of arithmetic problems and [controlled variations](https://aclanthology.org/2021.naacl-main.168/). Pair each anchor with a verified restatement, a similar problem with a changed target or quantity, and selected containment or partial-solution examples. Construct missing contrasts explicitly. Review each pair since a variation does not determine its label. This tests arithmetic boundaries only. Keep the 594 [Xin](https://arxiv.org/abs/2610.21229) pairs as an independent external check under their original labels. Exclude overlapping item families from development.
 
-## Grammar
+## Programming
 
-Initially protect an English correction exercise defined by the source sentence, its errors and the requested edit. A grammar rule can recur freely.
+Protect the specific programming task and solutions attributable to it. Compare required behavior across valid inputs, output conventions, constraints and edge cases. A shared algorithm, library or function name alone is insufficient.
 
 | Reason | Decision | Test |
 |---|---|---|
-| same_exercise | Contaminated | Same distinctive source, error pattern and editing request, even with a different acceptable correction. |
-| correction_key | Contaminated | The record links that source to its correction or gives the complete required edits. |
-| partial_edit | Review | A distinctive fragment or subset of required edits is exposed, or a short generic sentence cannot be attributed confidently. |
-| independent_usage | Retain | Same rule in a different sentence, a generic explanation or fluent prose matching only the corrected output. |
+| same_specification | Contaminated | The same identifiable task is stated or embedded in a larger exercise. Renaming, rewriting or translating it preserves all material requirements. |
+| complete_implementation | Contaminated | A complete implementation solves the identifiable benchmark task, even with no prompt or a different algorithm. |
+| partial_exposure | Review | A distinctive fragment or test reveals part of the task, or a close variant may change behavior on a material edge case. Name what remains uncertain. |
+| independent_task | Retain | Only a generic technique, boilerplate or helper overlaps, or clearly different behavior is required without further exposure. |
 
-**Proposed benchmark.** Use [JFLEG](https://github.com/keisks/jfleg) and its four reference corrections per sentence. Pair the source with a correction exercise using an alternate reference, a different sentence exhibiting the same error, and a passage containing only the corrected wording. Verify whether edits address grammar or fluency since [JFLEG includes both](https://aclanthology.org/E17-2037/). Keep all references for a source together. This does not test acceptability classification or explicit grammar questions.
+For a task returning the first matching index, the same specification with renamed parameters is a match. Returning the last matching index is a different task because duplicate inputs distinguish the two. A generic tutorial on scanning a list is reusable.
+
+**Proposed benchmark.** Pair [HumanEval](https://github.com/openai/human-eval) tasks with [released Python, JavaScript and C variants](https://github.com/lm-sys/llm-decontaminator/tree/main/data/rephrase) from the [LLM Decontaminator study](https://arxiv.org/abs/2311.04850). Verify each translation against the original specification, including edge cases. Passing available tests alone cannot establish equivalence. Add same-algorithm examples with different requirements and partial solutions. Keep every variant of one task together. This initial suite covers function-level tasks only.
 
 ## Knowledge Q&A
 
