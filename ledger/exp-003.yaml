@@ -16,4 +16,165 @@ artifacts: [private/exp-003/manifest.sha256]
 findings: null
 limitations: [Single-curator labels, reused mathematics examples, purposive sampling, correlated variants, nonmath corpus pairs all negative]
 follow_up_experiments: []
-runs: []
+runs:
+- id: exp-003-run-01
+  status: prepared
+  seed: 51
+  code_commit: 0e8a4005bf3e8de6cc601693eb7304db11c42226
+  code_snapshot: snapshots/0e8a4005bf3e8de6cc601693eb7304db11c42226
+  command: bash annotation/run.sh SNAPSHOT OUT domains gptoss
+  slurm_job_id: null
+  monitor_id: null
+  resource_request:
+    partition: private
+    account: private
+    nodes: 1
+    gpus: 4
+    cpus: 16
+    memory: 128G
+    walltime: 01:00:00
+  gpu_allocation: null
+  measured_usage: null
+  metrics_artifact: null
+  inputs:
+  - domain-pairs-v1
+  - gsm8k-timing
+  - gpt-oss
+  attention_implementation: auto
+  torch_compile: null
+  fallback_reason: null
+  inference:
+    thinking_mode: low
+    settings:
+      tp: 4
+      dtype: bfloat16
+      max_model_len: 8192
+      max_tokens: 2048
+      temperature: 1.0
+      top_p: 1.0
+      top_k: -1
+      min_p: 0.0
+      presence_penalty: 0.0
+      repetition_penalty: 1.0
+    sources:
+      sampling: unit temperature and unrestricted sampling
+      reasoning: low effort for bounded outputs
+      workload: docs/qwen-annotation.md
+  vllm:
+    max_num_seqs: 32
+    max_num_batched_tokens: 8192
+    concurrency: 32
+    preemptions: null
+    samples: null
+  notes: 160 blinded pairs. GSM8K warmup only. Prior pilot concurrency retained.
+  request_seeds:
+  - 51
+  - 52
+  - 53
+- id: exp-003-run-02
+  status: prepared
+  seed: 51
+  code_commit: 0e8a4005bf3e8de6cc601693eb7304db11c42226
+  code_snapshot: snapshots/0e8a4005bf3e8de6cc601693eb7304db11c42226
+  command: bash annotation/run.sh SNAPSHOT OUT domains qwen
+  slurm_job_id: null
+  monitor_id: null
+  resource_request:
+    partition: private
+    account: private
+    nodes: 1
+    gpus: 4
+    cpus: 16
+    memory: 128G
+    walltime: 01:00:00
+  gpu_allocation: null
+  measured_usage: null
+  metrics_artifact: null
+  inputs:
+  - domain-pairs-v1
+  - gsm8k-timing
+  - qwen4
+  attention_implementation: auto
+  torch_compile: null
+  fallback_reason: null
+  inference:
+    thinking_mode: low
+    settings:
+      tp: 4
+      dtype: bfloat16
+      mtp: false
+      max_model_len: 8192
+      max_tokens: 2048
+      temperature: 1.0
+      top_p: 0.95
+      top_k: 20
+      min_p: 0.0
+      presence_penalty: 0.0
+      repetition_penalty: 1.0
+    sources:
+      sampling: Qwen4 model card
+      workload: docs/qwen-annotation.md
+  vllm:
+    max_num_seqs: 32
+    max_num_batched_tokens: 8192
+    concurrency: 32
+    preemptions: null
+    samples: null
+  notes: 160 blinded pairs. GSM8K warmup only. Prior pilot concurrency retained.
+  request_seeds:
+  - 51
+  - 52
+  - 53
+- id: exp-003-run-03
+  status: prepared
+  seed: 51
+  code_commit: 0e8a4005bf3e8de6cc601693eb7304db11c42226
+  code_snapshot: snapshots/0e8a4005bf3e8de6cc601693eb7304db11c42226
+  command: bash annotation/run.sh SNAPSHOT OUT domains gemma
+  slurm_job_id: null
+  monitor_id: null
+  resource_request:
+    partition: private
+    account: private
+    nodes: 1
+    gpus: 4
+    cpus: 16
+    memory: 128G
+    walltime: 01:00:00
+  gpu_allocation: null
+  measured_usage: null
+  metrics_artifact: null
+  inputs:
+  - domain-pairs-v1
+  - gsm8k-timing
+  - gemma4
+  attention_implementation: auto
+  torch_compile: null
+  fallback_reason: null
+  inference:
+    thinking_mode: enabled
+    settings:
+      tp: 4
+      dtype: bfloat16
+      max_model_len: 8192
+      max_tokens: 2048
+      temperature: 1.0
+      top_p: 0.95
+      top_k: 64
+      min_p: 0.0
+      presence_penalty: 0.0
+      repetition_penalty: 1.0
+    sources:
+      sampling: pinned Gemma model card
+      workload: docs/qwen-annotation.md
+  vllm:
+    max_num_seqs: 32
+    max_num_batched_tokens: 8192
+    concurrency: 32
+    preemptions: null
+    samples: null
+  notes: 160 blinded pairs. GSM8K warmup only. Prior pilot concurrency retained.
+  request_seeds:
+  - 51
+  - 52
+  - 53
