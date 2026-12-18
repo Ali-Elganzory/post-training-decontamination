@@ -1,0 +1,19 @@
+id: exp-003
+title: Domain-specific exposure judgments on four pair collections
+status: in_progress
+kind: study
+module: annotation
+motivation: Test the revised containment and review rules and compare errors across models at matched vote counts.
+design:
+  protocol: docs/pair-construction.md
+  sources: [domain-pairs-v1, gsm8k-timing, qwen4, gemma4, gpt-oss]
+  baselines: [seed 51 per family, Qwen majority]
+  metrics: [precision, recall, coverage, review rate, validity, throughput, utilization, preemptions]
+  seeds: [51, 52, 53]
+  resource_budget: Sequential one-hour allocations with four L40S GPUs maximum and one hour total per model.
+  agreement: User approved three votes per model and seven configurations on four collections.
+artifacts: [private/exp-003/manifest.sha256]
+findings: null
+limitations: [Single-curator labels, reused mathematics examples, purposive sampling, correlated variants, nonmath corpus pairs all negative]
+follow_up_experiments: []
+runs: []

@@ -1,0 +1,24 @@
+# Four-domain pair construction and annotator evaluation
+
+## Motivation and scope
+
+The published math review uses different boundaries for task containment. We need labeled pairs that exercise the [domain policies](domain-policies.md) and distinguish a legitimate shared skill from exposure to a specific item. Test whether one vote per family reduces binary errors compared with repeated Qwen votes. Treat the results as a diagnostic of these collections, without extrapolating to entire corpora.
+
+## Construction plan
+
+1. Freeze source revisions and permitted uses. Keep all item text, completions, source IDs, per-pair reviews and predictions in restricted storage. Inventory natural candidates separately from controlled variants.
+2. Select distinct benchmark anchors in each domain. Preserve source grouping across variants. Use only one evaluation partition for this first release. No training or prompt optimization on it. Identify any previously inspected items.
+3. For mathematics use the imported MATH-500 and GSM8K pairs, checking containment, renamed variables, changed inputs, partial solutions and apparent equivalence against the new policy. For programming compare HumanEval specifications, implementations, and close variants with a behavioral counterexample. For knowledge compare MMLU items, option-preserving variants and ordinary factual passages. For instruction following compare IFEval prompts, reordered or rephrased demands, and distinct tasks sharing a constraint.
+4. Supplement each domain with genuine post-training records. Keep provenance separate from the decision. Include the completion where available. Never invent missing training signals. Record the stage and distinguish a simulated example from an observed training record.
+5. Assign one reason and a short explanation for each pair. Derive action from the frozen domain table. Aim for roughly 5% review, with confirmed positives and hard negatives making up most of the suite. Verify controlled transformations against source text and intended behavior. Flag ambiguity and disclose the level of independent review. Avoid using the evaluated models to make reference labels.
+6. Audit IDs, duplicates, class counts, source overlap and input length. Randomize order with seed 51. Export labeled collections and separate blinded inputs. Hash both before inference. No class, explanation, provenance cue or split membership enters the prompt.
+7. Run the same evidence and domain rubric with each approved model using the existing locked vLLM stack. Validate outputs and telemetry. Preserve failures and abstentions. Use the same input order and report startup separately.
+8. Score per domain and pooled. Precision uses confirmed positives among flags with resolved references. Recall includes abstentions on positives as misses. Report false positives, review and invalid rates, coverage, review routing on borderline references and throughput. Separate natural from controlled cases. Compare majority actions with two matching valid actions required. A tie defers to review. Compare error counts alongside coverage, since deferral on negatives can hide false positives. Do not compare these scores directly with the old six-class protocol.
+
+## Release 1
+
+Each domain has 40 pairs with 20 flags, 18 retains and two reviews. The 64 source items are purposively selected. The 35 imported math pairs include prior audit examples. Five constructed math records provide completions. Other domains use ten anchors each, with eight genuine [Alpaca](https://github.com/tatsu-lab/stanford_alpaca) records paired by topic or task type and 32 controlled pairs per domain. Alpaca itself is synthetic SFT data. All 24 of those existing corpus examples are negatives. Knowledge covers MMLU sociology only. Programming uses reference code and newly written contrast specifications. The 49 prompt-only examples have unknown stage. Stage comparisons are descriptive and confounded with source and domain.
+
+The private build script, source checksums, four labeled JSONL files and blinded inputs live under private/exp-003. The builder preserves the raw text outside Git. Run it from the root with PYTHONPATH=. after verifying the sources. The original paper's reviews inform the math references. New labels are single-curator provisional judgments, without a second blind reviewer. Reference source code is data and is never executed. Controlled examples may contain recognizable templates. No accuracy claim transfers to a production population.
+
+Run annotation/score_domains.py with completed run IDs from the project root after sourcing the workspace environment. An invalid single vote is an abstention. A majority requires two identical valid actions. Otherwise defer. Coverage includes all 160, while binary metrics exclude the eight review references. Report their routing separately.

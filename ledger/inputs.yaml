@@ -27,3 +27,14 @@ inputs:
     source_revision: b5c939de8f754692c1647ca79fbf85e8c1e70f8a
     type: model
     location: HF_HUB_CACHE
+  - id: domain-pairs-v1
+    path: private/exp-003
+    distribution: local_only
+    rows: 160
+    manifest_sha256: 563203a09674bf38e3e190aefec27acb1ff6752e56719d435f5c3d059d91a155
+    sources:
+      - rlvr-reviewed-pairs
+      - https://github.com/openai/human-eval/tree/b9453e8f1865df0a0057a1383767caa400acfbcf
+      - https://github.com/google-research/google-research/tree/49a903f099d140bc4793760b115ded6cc2845e2b/instruction_following_eval
+      - https://github.com/lm-sys/llm-decontaminator/tree/931834aa0990d9558a06c5d34daf4ad3852a72ae/data/rephrase
+      - https://github.com/tatsu-lab/stanford_alpaca/tree/761dc5bfbdeeffa89b8bff5d038781a4055f796a

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import aiohttp
 from prometheus_client.parser import text_string_to_metric_families
+from domains import RULES, blind, domain_request
 from study import LABELS, SEEDS, evaluate, external, ratio, request, timing
 
 COUNTERS = ("num_preemptions_total", "spec_decode_num_accepted_tokens_total",
@@ -33,7 +34,7 @@ def gpu():
 
 
 def family_request(row, seed, family):
-    body = request(row, seed)
+    body = domain_request(row, seed) if "domain" in row else request(row, seed)
     if family == "gemma":
         body.update(top_k=64, chat_template_kwargs={"enable_thinking": True})
     elif family == "gptoss":
@@ -45,8 +46,9 @@ def family_request(row, seed, family):
 
 
 async def run(args):
-    timing_only = args.reference is None
-    rows = timing() if timing_only else external(args.reference)
+    suite = getattr(args, "suite", None)
+    timing_only = args.reference is None and suite is None
+    rows = blind(suite) if suite else (timing() if timing_only else external(args.reference))
     warm = rows[:32] if timing_only else timing()[:32]
     if timing_only:
         rows = rows[32:]
@@ -84,7 +86,7 @@ async def run(args):
                 choice = obj["choices"][0]
                 try:
                     value = json.loads(choice["message"]["content"])
-                    if (choice["finish_reason"] != "stop" or value["label"] not in LABELS
+                    if (choice["finish_reason"] != "stop" or value["label"] not in RULES.get(row.get("domain"), LABELS)
                             or not value["evidence"].strip()):
                         raise ValueError
                 except (ValueError, KeyError, TypeError, AttributeError):
@@ -119,7 +121,7 @@ async def run(args):
                     pass
             after = await sample()
     delta = {k: after[k]-before[k] if k in before and k in after else None for k in COUNTERS}
-    valid = sum(r["label"] in LABELS for r in records)
+    valid = sum(r["label"] != "invalid" for r in records)
     stats = dict(family=args.family, seconds=elapsed, requests=len(records), valid=valid, concurrency=args.concurrency,
                  requests_s=len(records)/elapsed, valid_s=valid/elapsed,
                  output_tokens_s=sum(r["output"] for r in records)/elapsed,
@@ -137,7 +139,7 @@ async def run(args):
                   if line.split(",")[i].strip().replace(".", "", 1).isdigit()]
         if values:
             stats[key] = dict(mean=statistics.mean(values), peak=max(values))
-    if not timing_only:
+    if args.reference:
         stats["external"] = {"all": evaluate(rows, predictions)}
         for split in sorted(set(r["split"] for r in rows)):
             stats["external"][split] = evaluate([r for r in rows if r["split"] == split], predictions)
@@ -152,6 +154,8 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     parser.add_argument("--family", choices=["qwen", "gemma", "gptoss"], default="qwen")
     parser.add_argument("--port", type=int, required=True)
-    parser.add_argument("--reference", type=Path)
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--reference", type=Path)
+    inputs.add_argument("--suite", type=Path)
     parser.add_argument("--concurrency", type=int, default=32)
     asyncio.run(run(parser.parse_args()))

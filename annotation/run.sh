@@ -14,6 +14,7 @@ case $family in
  gptoss) model=openai/gpt-oss-120b; revision=b5c939de8f754692c1647ca79fbf85e8c1e70f8a; parser=openai_gptoss;;
  *) exit 2;;
 esac
+if [[ $mode == domains ]]; then experiment=exp-003; fi
 root=$HIWI_ROOT
 source "$root/tools/module_env.sh" "$snapshot" annotation
 cd "$snapshot/annotation"
@@ -27,6 +28,7 @@ extra=()
 client=(--family "$family")
 case $mode in
  baseline) ;;
+ domains) client+=(--suite "$HIWI_STORAGE/private/exp-003/blind.jsonl");;
  mtp) [[ $family == qwen ]]; extra+=(--speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}');;
  evaluation) client+=(--reference "$root/rlvr-reviewed-pairs.csv");;
  *) exit 2;;

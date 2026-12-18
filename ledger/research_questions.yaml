@@ -18,6 +18,12 @@ research_questions:
     source: docs/annotation-guidelines.md
     experiments: [exp-002]
     revisions: []
+  - id: rq-004
+    status: in_progress
+    question: How reliably do the three annotators and their panel classify exposure under the four domain policies?
+    source: docs/pair-construction.md
+    experiments: [exp-003]
+    revisions: []
 hypotheses:
   - id: h-001
     statement: Disagreement across three samples identifies pairs with more first-pass errors.
@@ -31,3 +37,8 @@ hypotheses:
     status: not_supported_in_sample
     evidence_notes:
       - "Seed 51 from exp-001-run-04 and exp-002-run-03/04 yielded 18 panel errors versus 12 for Qwen majority. Four misses recovered and ten false positives introduced."
+  - id: h-003
+    statement: The cross-family action majority reduces false positives plus missed positives relative to Qwen action majority.
+    research_questions: [rq-004]
+    status: proposed
+    evidence_notes: []
