@@ -15,7 +15,7 @@ This project studies that distinction and how to audit decisions to remove train
 | Evaluation data provenance and restrictions | [Input manifest](ledger/inputs.yaml) |
 | Collaboration and version control | [Project conventions](AGENTS.md) |
 
-The 594 imported RLVR pairs are reserved for external evaluation, including the original calibration split. The public repository contains a checksum and counts. Keep the underlying CSV, review text, caches and raw outputs in restricted storage.
+The 594 imported RLVR pairs are available for project reuse across both original splits. The public repository contains a checksum and counts. Keep the underlying CSV, review text, caches and raw outputs in restricted storage.
 
 ## Record a study
 

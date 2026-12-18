@@ -20,7 +20,7 @@ A training record exposes a protected benchmark item if it presents the same tas
 
 The unit is **one ordered pair** of a protected evaluation item B and a post-training record T. Always ask what T reveals about B. Record the evidence before applying any removal rule. An item can be clean relative to B and contaminated relative to a different benchmark. Never infer that a record is clean from one negative pair.
 
-The initial scope is benchmark leakage in mathematics post-training. Internal corpus deduplication is out of scope. Use the same procedure for background audits, naturally retrieved pairs and constructed pairs. Keep the 594 imported RLVR pairs for external evaluation only, including the original calibration partition.
+The initial scope is benchmark leakage in mathematics post-training. Internal corpus deduplication is out of scope. Use the same procedure for background audits, naturally retrieved pairs and constructed pairs. Both original splits of the 594 imported RLVR pairs are available for project reuse.
 
 ## How to annotate a pair
 

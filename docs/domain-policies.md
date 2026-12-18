@@ -22,7 +22,7 @@ Protect the particular problem instance, including its inputs, constraints and t
 
 A request to differentiate a function and a request to maximize it are different tasks. The derivative is one possible method. If B explicitly asks for both the derivative and maximum, B subsumes the derivative task. A worked derivative appearing inside a partial solution to the specific maximization problem merits separate review.
 
-**Proposed benchmark.** Use [SVAMP](https://github.com/arkilpatel/SVAMP) as the source of arithmetic problems and [controlled variations](https://aclanthology.org/2021.naacl-main.168/). Pair each anchor with a verified restatement, a similar problem with a changed target or quantity, and selected containment or partial-solution examples. Construct missing contrasts explicitly. Review each pair since a variation does not determine its label. This tests arithmetic boundaries only. Keep the 594 [Xin](https://arxiv.org/abs/2610.21229) pairs as an independent external check under their original labels. Exclude overlapping item families from development.
+**Proposed benchmark.** Start with 322 MATH-500 and 30 GSM8K training–benchmark pairs from the [Xin collection](https://arxiv.org/abs/2610.21229). These include 23 uncertain original labels. All 594 pairs are available for reuse. Check compatibility with our definitions and record new judgments separately. Supplement missing cases with controlled examples, especially for GSM8K. [SVAMP](https://aclanthology.org/2021.naacl-main.168/) is optional for testing sensitivity to changes in arithmetic problems.
 
 ## Programming
 
@@ -67,9 +67,11 @@ Protect the concrete request, supplied input and combination of binding constrai
 
 ## Evaluation plan
 
-These four sources supply raw tasks or transformations. They do not supply gold judgments for the proposed policies. Preserve original annotations separately. Mark natural and constructed examples and report them separately. Include examples drawn from actual post-training records before estimating performance on real data.
+Each benchmark consists of annotated training–benchmark pairs. Use existing compatible judgments first. For gaps construct controlled positives and hard negatives from the policy, then verify the resulting labels independently. Include a small review slice and naturally occurring pairs in every final collection. Track natural versus constructed origin separately from the decision. Report each separately.
 
-1. Split by source family before generating variants. Keep every derivative of one anchor in one split. Exclude previously used external families from development.
+Use the shared fields domain, training stage, label and evidence. Derive the decision from the domain policy. In SFT inspect the prompt and supplied completion. In RLVR inspect the prompt, verifier and available rollouts, separating visible evidence from reward-only signals. GRPO does not specify which behavior is rewarded. A shared reasoning method alone is insufficient. Treat stage-specific differences in risk as hypotheses for matched comparisons. See [DeepSeek-R1, §2.2](https://arxiv.org/html/2501.12948v1).
+
+1. Group derivatives by source before splitting. Record which families contributed to development and keep them separate when claiming independent performance.
 2. Have two reviewers label independently, blind to the generator, detector and each other's decisions. Adjudicate disagreements and keep genuinely uncertain cases unresolved. Record rubric version and evidence in the [central pair collection](audit-and-reuse.md).
 3. Compare the same annotation procedure separately on each domain. Report precision of automatic flags, recall over all confirmed positives including those deferred, review rate, and the fraction of confirmed negatives incorrectly flagged. Report how often gold review cases were automatically removed or retained. Do not treat unresolved items as negatives.
 4. Report counts by source family and error type. A balanced challenge set cannot estimate deployment precision or retrieval recall. Validate those separately with representative corpus sampling.

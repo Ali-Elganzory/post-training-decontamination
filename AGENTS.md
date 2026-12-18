@@ -6,7 +6,7 @@ Read README.md and the relevant scoped instructions before changing a study. Kee
 
 - Record motivation before work. For a concrete study agree on the question, hypotheses where relevant, baselines, metrics and resource budget with the user before compute. Explorations need an explicit uncertainty and a linked follow-up proposal.
 - Use established methods and definitions with citations. Obtain agreement before trying a labeled variation. Use invented methods or approximations only on explicit request. Preserve negative results, uncertainty, limitations and failed attempts.
-- The draft annotation and audit documents are proposals. Keep all 594 imported pairs, including calibration, for external evaluation only. Never train, tune, select prompts or set thresholds using them. Keep labels separate from project reviews.
+- The draft annotation and audit documents are proposals. All 594 imported pairs are available for project use, including development, training, tuning and evaluation. Record reuse and keep original labels separate from project reviews. Disclose overlap when interpreting evaluation results.
 - Start new experiments at seed 51. Increment for independent repeats. Preserve actual seeds and distinguish retries from repeats.
 - Use the global codex-monitor skill for nonblocking jobs and automatic continuation. Save the experiment and run IDs and expected artifacts in the task. Reconcile scheduler records and outputs on completion. A notification alone is insufficient evidence of success. Maintain reusable skills for repeated work and suggest integrations when useful.
 

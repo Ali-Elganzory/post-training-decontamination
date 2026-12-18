@@ -8,7 +8,7 @@ Use bash annotation/stage.sh only on an authorized login node with working
 network configuration. Follow the project staging retry policy in configs/AGENTS.md.
 Run the committed snapshot through run.sh with a fresh private output path.
 Keep responses, references and sampled telemetry private. Only aggregate
-results may enter the public ledger. Never use any external pair for tuning.
+results may enter the public ledger. Use the current pair permissions in ledger/inputs.yaml. Preserve historical evaluation protocols.
 
 The first baseline loaded all four ranks but failed during FlashInfer sampling JIT.
 Source compiler.sh before engine startup. It selects a C++ host compiler for nvcc

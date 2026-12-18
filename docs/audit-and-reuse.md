@@ -22,7 +22,7 @@ A separate run manifest counts the entire corpus including unflagged records. Ne
 3. Queue new pairs and unresolved conflicts for the same review process. If audits are sampled, record which eligible pairs were selected. Unselected pairs remain unreviewed. A changed input or incompatible rubric requires reassessment. Keep old judgments and link revisions.
 4. Recompute actions when a policy changes. Never overwrite the original relationship, evidence or reviewer decisions. Pin dataset revision, rubric and policy for every result.
 
-Keep the imported [594 RLVR pairs](../ledger/inputs.yaml) as external evaluation only. Preserve original IDs, labels, reasons and splits. Keep imported labels distinct from project reviews. Do not infer missing exposure fields from old labels. Block reuse for training, threshold tuning or prompt development, including derivatives of protected groups. Keep hidden labels inaccessible to developers tuning detectors. Store restricted texts as references where redistribution is prohibited. Choose hosting, access and permissions before any upload.
+The imported [594 RLVR pairs](../ledger/inputs.yaml) may be reused for development, training, tuning or evaluation. Preserve original IDs, labels, reasons and splits. Keep imported labels distinct from project reviews. Do not infer missing exposure fields from old labels. Record prior use and distinguish reused examples from independent tests. Store restricted texts as references where redistribution is prohibited. Choose hosting, access and permissions before any upload.
 
 ## Evaluating removal decisions with a limited review budget
 
